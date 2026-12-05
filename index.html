@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>EBuilder APK</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#e9edf5;--tx:#0f1115;--tx2:rgba(60,60,67,.62);--gl:rgba(255,255,255,.55);--gl2:rgba(255,255,255,.84);--ln:rgba(255,255,255,.78);--sh:0 12px 40px rgba(24,36,72,.12),0 2px 6px rgba(24,36,72,.05);--ac:#0a84ff;--ok:#28c76f;--er:#ff453a;--wa:#ff9f0a;--fill:rgba(118,118,128,.15);--ease:cubic-bezier(.22,.9,.24,1)}
+:root[data-theme=dark]{--bg:#06070b;--tx:#f5f6fa;--tx2:rgba(235,235,245,.58);--gl:rgba(42,45,58,.5);--gl2:rgba(66,70,90,.74);--ln:rgba(255,255,255,.13);--sh:0 16px 48px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.3);--fill:rgba(120,120,128,.3)}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:16px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(60vmax 60vmax at 8% -8%,rgba(10,132,255,.38),transparent 62%),radial-gradient(52vmax 52vmax at 104% 18%,rgba(191,90,242,.28),transparent 62%),radial-gradient(64vmax 64vmax at 38% 112%,rgba(48,209,88,.22),transparent 62%)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 16px) 20px 6px}
+h1{font-size:30px;line-height:1.1;margin:0;letter-spacing:-.03em;font-weight:700}
+h2{font-size:17px;margin:0;letter-spacing:-.01em;font-weight:650}
+p{margin:6px 0}
+.sub{color:var(--tx2);font-size:13px}
+main{position:relative;padding:10px 16px calc(112px + env(safe-area-inset-bottom,0px))}
+.glass{background:var(--gl);backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);border:1px solid var(--ln);box-shadow:var(--sh)}
+.card{border-radius:28px;padding:18px;margin-bottom:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gap{display:grid;gap:10px;margin-top:12px}
+.chip,.pill{display:inline-flex;align-items:center;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:600;background:var(--fill);white-space:nowrap}
+.pill{backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:var(--gl);border:1px solid var(--ln)}
+.ok{color:var(--ok)}.er{color:var(--er)}.wa{color:var(--wa)}.ac{color:var(--ac)}
+.bar{height:8px;border-radius:8px;background:var(--fill);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--ac),#64d2ff);transition:width .9s var(--ease)}
+.q+.q{margin-top:16px;padding-top:16px;border-top:1px solid var(--ln)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:var(--fill);border-radius:20px;padding:12px 14px}
+.stat b{display:block;font-size:24px;letter-spacing:-.02em}
+.btn{border:0;border-radius:18px;padding:14px 18px;font:inherit;font-weight:600;color:var(--tx);background:var(--gl2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 1px 0 var(--ln) inset,0 6px 18px rgba(24,36,72,.1);cursor:pointer;transition:transform .45s var(--ease),filter .45s var(--ease),background .3s,opacity .3s,box-shadow .3s}
+.btn.pri{background:var(--ac);color:#fff}.btn.dng{color:var(--er)}.btn.full{width:100%}
+.btn:active,.item:active,.tab:active,.seg button:active{transform:scale(.95);filter:blur(1.6px) saturate(1.3);transition-duration:.12s}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.btn:focus-visible,.in:focus-visible,.tab:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.item{display:block;width:100%;text-align:left;border:0;color:inherit;font:inherit;border-radius:22px;padding:14px 16px;margin-top:10px;background:var(--fill);cursor:pointer;transition:transform .45s var(--ease),filter .45s var(--ease)}
+.in{width:100%;border:0;outline:0;background:var(--fill);color:var(--tx);border-radius:16px;padding:13px 14px;font:inherit;transition:box-shadow .3s,background .3s}
+.in:focus{box-shadow:0 0 0 3px rgba(10,132,255,.35)}
+textarea.in{resize:vertical;min-height:84px}
+label.lb{display:block;font-size:13px;color:var(--tx2);margin:14px 0 6px}
+.seg{display:flex;gap:4px;padding:4px;background:var(--fill);border-radius:18px}
+.seg button{flex:1;border:0;border-radius:14px;padding:10px 6px;font:inherit;font-size:14px;font-weight:600;color:var(--tx2);background:transparent;cursor:pointer;transition:background .4s var(--ease),color .3s,transform .4s var(--ease),filter .4s,box-shadow .4s}
+.seg button.on{background:var(--gl2);color:var(--tx);box-shadow:0 4px 14px rgba(24,36,72,.14)}
+.file{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--fill);border-radius:18px;padding:13px 14px;cursor:pointer;transition:transform .45s var(--ease),filter .45s}
+.file:active{transform:scale(.97);filter:blur(1.2px)}
+.file input{display:none}
+.file span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--fill);border-radius:16px;padding:12px;font:12px/1.5 ui-monospace,Menlo,monospace;max-height:180px;overflow:auto;margin:10px 0 0}
+.screen{display:none}
+.screen.on{display:block;animation:bin .65s var(--ease) both}
+.screen.off{display:block;position:absolute;left:16px;right:16px;top:10px;pointer-events:none;animation:bout .24s ease-in both}
+@keyframes bin{from{opacity:0;filter:blur(32px);transform:scale(.95) translateY(16px)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes bout{to{opacity:0;filter:blur(26px);transform:scale(1.03)}}
+.tabs{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;gap:4px;padding:6px;border-radius:30px;z-index:5}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;color:var(--tx2);font:inherit;font-size:11px;font-weight:600;padding:8px 2px;border-radius:24px;cursor:pointer;transition:background .5s var(--ease),color .3s,transform .4s var(--ease),filter .4s}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{background:var(--gl2);color:var(--ac);box-shadow:0 4px 16px rgba(24,36,72,.14)}
+.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;background:rgba(0,0,0,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);pointer-events:none;transition:background .5s,backdrop-filter .6s var(--ease),-webkit-backdrop-filter .6s var(--ease)}
+.ov.on{background:rgba(0,0,0,.28);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);pointer-events:auto}
+.sheet{width:100%;max-height:86vh;overflow:auto;border-radius:32px 32px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px));opacity:0;filter:blur(30px);transform:translateY(60px) scale(.95);transition:opacity .5s var(--ease),filter .6s var(--ease),transform .6s var(--ease)}
+.ov.on .sheet{opacity:1;filter:blur(0);transform:none}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:30;max-width:88vw;padding:12px 18px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;filter:blur(18px);transform:translate(-50%,-14px) scale(.94);pointer-events:none;transition:opacity .4s var(--ease),filter .5s var(--ease),transform .5s var(--ease)}
+.toast.on{opacity:1;filter:blur(0);transform:translate(-50%,0)}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--fill);border-top-color:var(--ac);animation:sp .8s linear infinite;margin:10px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{color:var(--er);font-size:13px;min-height:18px;margin:10px 2px 0}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<header class="top"><div><h1>EBuilder APK</h1><div class="sub" id="who"></div></div><span class="pill" id="opPill"></span></header>
+<main>
+<section class="screen" id="s-home"></section>
+<section class="screen" id="s-build"></section>
+<section class="screen" id="s-mine"></section>
+<section class="screen" id="s-admin"><div id="adDyn"></div><div id="adStatic"></div></section>
+</main>
+<nav class="tabs glass" id="tabs"></nav>
+<div class="ov" id="ov" data-a="close"><div class="sheet glass" id="sheet"></div></div>
+<div class="toast glass" id="toast"></div>
+<script>
+const CONFIG={
+FIREBASE_URL:"https://ebiuld-3d55d-default-rtdb.firebaseio.com",
+GITHUB_TOKEN:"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",
+GITHUB_OWNER:"eldarar98-ship-it",
+GITHUB_REPOS:{python:{repo:"apk-py-b",workflow:"build.yml",branch:"main"},html:{repo:"apk-html-b",workflow:"build.yml",branch:"main"}},
+DARKBOOST_URL:"https://darkboosts.com",
+DARKBOOST_TOKEN:"db_gg9C0s0qsHMRFjbzH1muFCCBn1tqxqvz7-zFiAzwVK0",
+DARKBOOST_MAX_SPONSORS:5,
+DARKBOOST_PASS_ON_ERROR:false,
+ADMIN_ID:8932533956,
+PREVIEW_USER_ID:1,
+MAX_ACTIVE:3,
+POLL_MS:4000,
+STEPS_MS:15000,
+LIMITS:{python:2*1024*1024,html:5*1024*1024,icon:2*1024*1024},
+DEFAULT_SECONDS:{python:1500,html:300}
+};
+const KINDS=['python','html'];
+const KIND_NAMES={python:'Python',html:'HTML & JS'};
+const SUFFIX={python:'.py',html:'.html'};
+const STAGES={waiting:'Ожидание в очереди',preparing:'Подготовка проекта',dispatching:'Запуск сборки',checkout:'Загрузка проекта',setup_python:'Настройка Python',setup_java:'Настройка Java',system_dependencies:'Системные зависимости',install_buildozer:'Установка Buildozer',restore_cache:'Восстановление кэша',configure:'Конфигурация проекта',build_apk:'Сборка APK',upload_artifact:'Упаковка APK',delivering:'Передача готового APK',done:'Готово',failed:'Ошибка',cancelled:'Остановлен'};
+const STATUSES={queued:'В очереди',building:'Собирается',done:'Готов',failed:'Ошибка',cancelled:'Отменен'};
+const STEP_NAMES={'Checkout':'Загрузка проекта','Set up Python':'Настройка Python','Set up Java':'Настройка Java','Set up JDK 17':'Настройка Java','Install system dependencies':'Системные зависимости','Install Buildozer':'Установка Buildozer','Configure buildozer.spec':'Конфигурация проекта','Configure project':'Конфигурация проекта','Install Android SDK packages':'Установка Android SDK','Set up Android SDK':'Установка Android SDK','Cache Gradle':'Восстановление кэша','Set up Gradle':'Установка инструментов сборки','Build APK':'Сборка APK','Upload APK':'Упаковка APK'};
+const BASIC_PERMISSIONS='INTERNET,ACCESS_NETWORK_STATE,READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE';
+const TRANSLIT={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+const JAVA_WORDS=new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null'.split(' '));
+const HTML_RULES=[[/file:\/{2,}(etc|proc|sys|root|home|var|users)\//i,'обращение к системным каталогам через file://'],[/\/etc\/(passwd|shadow|sudoers)\b/i,'чтение системных файлов'],[/\/proc\/(self|\d+)\/(environ|cmdline|maps|mem)\b/i,'чтение данных системных процессов'],[/(\.\.[\/\\]){2,}(etc|proc|root|home|var)[\/\\]/i,'выход за пределы директории проекта'],[/\/home\/runner\b|ACTIONS_RUNTIME_TOKEN|ACTIONS_ID_TOKEN_REQUEST|GITHUB_(ENV|PATH|TOKEN)\b|RUNNER_TOKEN/i,'обращение к служебным данным сервера сборки']];
+const PY_RULES=[[/\bos\.system\s*\(/,'вызов os.system'],[/\bsubprocess\b/,'использование subprocess'],[/\beval\s*\(/,'вызов eval'],[/\bexec\s*\(/,'вызов exec'],[/\bpickle\.loads?\b|\bmarshal\.loads?\b/,'небезопасная десериализация'],[/__import__\s*\(/,'динамический импорт'],[/shell\s*=\s*True/,'запуск команд через shell']];
+
+const tg=window.Telegram&&Telegram.WebApp;
+const initData=tg?tg.initData||'':'';
+const tgUser=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+const preview=!tgUser;
+const me=tgUser||{id:CONFIG.PREVIEW_USER_ID,first_name:'Предпросмотр',username:'preview',language_code:'ru'};
+const isAdmin=me.id===CONFIG.ADMIN_ID;
+document.documentElement.dataset.theme=(tg&&tg.colorScheme)||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+if(tg){tg.ready();tg.expand();if(tg.disableVerticalSwipes)tg.disableVerticalSwipes()}
+
+const S={queues:{python:{},html:{}},stats:{},hist:{},user:{},reviews:{},sponsors:[],gate:null,gateMsg:'',tab:'',busy:false,detail:'',arm:'',steps:{},F:{kind:'python',orient:'portrait',full:'0',arch:'arm64-v8a',perm:'basic'}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ts=()=>Math.floor(Date.now()/1000);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const asObj=v=>Array.isArray(v)?Object.fromEntries(v.map((x,i)=>[i,x]).filter(p=>p[1]!=null)):(v&&typeof v==='object'?v:{});
+const tasks=v=>Object.fromEntries(Object.entries(asObj(v)).filter(([,t])=>t&&t.user_id));
+function dur(s){s=Math.max(parseInt(s||0),0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return h?h+' ч '+m+' мин':m?m+' мин '+c+' сек':c+' сек'}
+function when(t){if(!t)return '-';return new Date(t*1000).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2800)}
+function newId(p){return p+Date.now().toString(16)+Array.from(crypto.getRandomValues(new Uint8Array(3))).map(b=>b.toString(16).padStart(2,'0')).join('')}
+
+async function fb(method,path,body){
+const u=new URL(CONFIG.FIREBASE_URL.replace(/\/$/,'')+'/'+path+'.json');
+const r=await fetch(u,{method,body:body===undefined?undefined:JSON.stringify(body)});
+if(!r.ok)throw new Error('Firebase '+r.status);
+return r.json();
+}
+async function gh(kind,method,path){
+const c=CONFIG.GITHUB_REPOS[kind];
+const r=await fetch('https://api.github.com/repos/'+CONFIG.GITHUB_OWNER+'/'+c.repo+path,{method,headers:{Authorization:'Bearer '+CONFIG.GITHUB_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}});
+if(!r.ok&&r.status!==409)throw new Error('GitHub '+r.status);
+return r.status===204||r.status===202||r.status===409?null:r.json();
+}
+async function db(endpoint,payload){
+let last=new Error('DarkBoost недоступен');
+for(let i=0;i<3;i++){
+let delay=1000*2**i;
+try{
+const r=await fetch(CONFIG.DARKBOOST_URL+endpoint,{method:'POST',headers:{Auth:CONFIG.DARKBOOST_TOKEN.trim(),'Content-Type':'application/json'},body:JSON.stringify(payload)});
+let d={};try{d=await r.json()}catch(e){}
+if(!d||typeof d!=='object')d={};
+if(r.status===429||r.status>=500||d.status==='busy'){last=new Error('DarkBoost занят');if(d.retry_after_ms)delay=d.retry_after_ms}
+else if(r.status>=400&&!['cooldown','no_offers','expired','not_ok'].includes(d.status)){const e=new Error('DarkBoost HTTP '+r.status);e.status=r.status;throw e}
+else return d;
+}catch(e){if(e.status)throw e;last=e}
+if(i<2)await sleep(Math.min(delay,5000));
+}
+throw last;
+}
+
+function missing(list,saved){
+const out=[];
+for(const it of list||[]){
+if(it&&typeof it==='object'&&it.link){out.push(it);continue}
+const key=it&&typeof it==='object'?it.id:it;
+const f=saved.find(s=>String(key)===String(s.id)||String(key)===String(s.link));
+if(f)out.push(f);
+}
+return out.length?out:saved;
+}
+async function opDone(v){
+S.gate=v;if(v)S.sponsors=[];S.user.op_passed=v;
+await fb('PATCH','users/'+me.id,{op_passed:v,op_checked_at:ts()}).catch(()=>{});
+return v;
+}
+async function gate(fromCheck){
+const path='darkboost/'+me.id;
+try{
+const s=asObj(await fb('GET',path));
+if(s.session_id&&!s.passed){
+let r;
+try{r=await db('/api/v1/check',{user_id:me.id,chat_id:me.id,session_id:s.session_id})}catch(e){if(e.status!==404)throw e;r={status:'expired'}}
+if(r.status==='ok'){await fb('PATCH',path,{passed:true,passed_at:ts()});return opDone(true)}
+if(r.status==='not_ok'){S.sponsors=missing(r.missing,s.sponsors||[]);S.gateMsg='Подписка пока не подтверждена. Выполните оставшиеся задания и проверьте еще раз.';return opDone(false)}
+await fb('DELETE',path);
+if(r.status==='no_offers')return opDone(true);
+}else if(fromCheck&&!s.session_id){S.gateMsg='Активная проверка не найдена. Получите задания заново.';return opDone(false)}
+const p={user_id:me.id,chat_id:me.id,max_sponsors:CONFIG.DARKBOOST_MAX_SPONSORS};
+if(me.username)p.username=me.username;
+if(me.first_name)p.first_name=me.first_name;
+if(me.last_name)p.last_name=me.last_name;
+if(me.language_code)p.language_code=me.language_code;
+if(me.is_premium!=null)p.is_premium=!!me.is_premium;
+const r=await db('/api/v1/sponsors',p);
+if(['no_offers','cooldown'].includes(r.status))return opDone(true);
+const list=(Array.isArray(r.sponsors)?r.sponsors:[]).filter(x=>x&&x.link);
+if(!list.length&&(r.status==='ok'||(r.status==null&&Array.isArray(r.sponsors))))return opDone(true);
+if(r.status!=='ok'||!r.session_id)throw new Error('Неожиданный ответ DarkBoost');
+await fb('PUT',path,{session_id:r.session_id,sponsors:list,chat_id:me.id,passed:false,created_at:ts()});
+S.sponsors=list;S.gateMsg='Для создания билда подпишитесь на спонсоров и нажмите проверку.';
+return opDone(false);
+}catch(e){
+if(CONFIG.DARKBOOST_PASS_ON_ERROR)return opDone(true);
+S.gateMsg='Не удалось проверить подписку. Повторите попытку через минуту.';
+return opDone(false);
+}
+}
+async function runGate(fromCheck){
+if(S.busy)return;S.busy=true;S.gate=null;renderBuild();
+await gate(fromCheck);S.busy=false;renderBuild();
+}
+
+function userActive(){return KINDS.flatMap(k=>Object.entries(S.queues[k]).filter(([,t])=>t.user_id===me.id))}
+function stageName(t,kind){return kind==='html'&&t.stage==='install_buildozer'?'Установка инструментов сборки':STAGES[t.stage]||t.stage||''}
+function statusClass(s){return s==='done'?'ok':s==='failed'?'er':s==='cancelled'?'wa':'ac'}
+function findBuild(id){
+for(const k of KINDS){const t=S.queues[k][id];if(t)return{id,kind:k,t,active:true}}
+const h=S.hist[id];
+if(h)return{id,kind:h.project_type==='html'?'html':'python',t:h,active:false};
+return null;
+}
+
+function qCard(kind){
+const list=Object.entries(S.queues[kind]);
+const act=list.find(([,t])=>t.status!=='queued');
+const avg=Number(S.stats['avg_seconds_'+kind])||CONFIG.DEFAULT_SECONDS[kind];
+const head='<div class="row"><b>'+KIND_NAMES[kind]+'</b><span class="chip">Задач: '+list.length+'</span></div>';
+if(!list.length)return'<div class="q">'+head+'<p class="sub">Очередь свободна. Новая задача начнется сразу, ожидание около '+dur(avg)+'.</p></div>';
+const t=(act||list[0])[1],pr=Math.min(+t.progress||0,100);
+return'<div class="q">'+head+'<p class="sub">'+esc(STATUSES[t.status]||t.status)+': '+esc(stageName(t,kind))+'</p><div class="bar"><i style="width:'+pr+'%"></i></div><p class="sub">Прогресс '+pr+'%. Новая задача будет готова примерно через '+dur(avg*(list.length+1))+'.</p></div>';
+}
+function viewHome(){
+const st=S.stats,v=n=>st[n]||0,ok=S.user.op_passed;
+return'<div class="card glass"><div class="row"><h2>Проверка подписки</h2><span class="chip '+(ok?'ok':'wa')+'">'+(ok?'Пройдена':'Не пройдена')+'</span></div><p class="sub">Перед каждой сборкой нужно подтвердить подписку на спонсоров. Статус общий для бота и Mini App.</p><div class="gap"><button class="btn pri full" data-a="tab" data-v="build">Начать билд</button></div></div>'
++'<div class="card glass"><h2>Очереди</h2><div style="margin-top:12px">'+KINDS.map(qCard).join('')+'</div></div>'
++'<div class="card glass"><h2>Статистика</h2><div class="grid"><div class="stat"><b>'+v('total_builds')+'</b><span class="sub">Всего билдов</span></div><div class="stat"><b class="ok">'+v('success_builds')+'</b><span class="sub">Успешных</span></div><div class="stat"><b class="er">'+v('failed_builds')+'</b><span class="sub">С ошибками</span></div><div class="stat"><b class="wa">'+v('cancelled_builds')+'</b><span class="sub">Отмененных</span></div></div><p class="sub" style="margin-top:12px">Среднее время: Python '+dur(st.avg_seconds_python||CONFIG.DEFAULT_SECONDS.python)+', HTML '+dur(st.avg_seconds_html||CONFIG.DEFAULT_SECONDS.html)+'</p></div>'
++(preview?'<p class="sub" style="text-align:center">Режим предпросмотра: вне Telegram запись задач ботом не принимается.</p>':'');
+}
+function item(b){
+const t=b.t,pr=Math.min(+t.progress||0,100);
+return'<button class="item" data-a="open" data-v="'+b.id+'"><div class="row"><b>'+esc(t.app_name||b.id)+'</b><span class="chip '+statusClass(t.status)+'">'+esc(STATUSES[t.status]||t.status)+'</span></div><div class="sub">'+KIND_NAMES[b.kind]+' / '+esc(b.active?stageName(t,b.kind):when(t.finished_at||t.created_at))+'</div>'+(b.active?'<div class="bar"><i style="width:'+pr+'%"></i></div>':'')+'</button>';
+}
+function viewMine(){
+const act=userActive().map(([id,t])=>({id,kind:t.project_type==='html'?'html':'python',t,active:true})).sort((a,b)=>(a.t.created_at||0)-(b.t.created_at||0));
+const old=Object.entries(S.hist).filter(([,t])=>t&&t.user_id).map(([id,t])=>({id,kind:t.project_type==='html'?'html':'python',t,active:false})).sort((a,b)=>(b.t.created_at||0)-(a.t.created_at||0)).slice(0,40);
+return'<div class="card glass"><h2>Активные</h2>'+(act.length?act.map(item).join(''):'<p class="sub">Активных сборок нет.</p>')+'</div><div class="card glass"><h2>Завершенные</h2>'+(old.length?old.map(item).join(''):'<p class="sub">История пуста. Создайте первую сборку.</p>')+'</div>';
+}
+
+function seg(g,opts){return'<div class="seg">'+opts.map(o=>'<button data-a="seg" data-g="'+g+'" data-v="'+o[0]+'" class="'+(S.F[g]===o[0]?'on':'')+'">'+o[1]+'</button>').join('')+'</div>'}
+function renderBuild(){
+const el=$('#s-build'),F=S.F;
+if(S.busy&&S.gate===null){el.innerHTML='<div class="card glass"><h2>Проверка подписки</h2><div class="spin"></div></div>';return}
+if(userActive().length>=CONFIG.MAX_ACTIVE){el.innerHTML='<div class="card glass"><h2>Лимит задач</h2><p class="sub">У вас уже '+userActive().length+' активных задач. Дождитесь завершения или остановите одну из них.</p><div class="gap"><button class="btn full" data-a="tab" data-v="mine">Мои билды</button></div></div>';return}
+if(S.gate!==true){
+el.innerHTML='<div class="card glass"><h2>Проверка подписки</h2><p class="sub">'+esc(S.gateMsg||'Нажмите кнопку, чтобы получить задания спонсоров.')+'</p><div class="gap">'+S.sponsors.map((s,i)=>'<button class="btn full" data-a="link" data-v="'+esc(s.link)+'">'+esc(String(s.title||'Спонсор '+(i+1)).slice(0,60))+'</button>').join('')+'<button class="btn pri full" data-a="gate" data-v="'+(S.sponsors.length?1:0)+'">'+(S.sponsors.length?'Проверить подписку':'Получить задания')+'</button></div></div>';
+return;
+}
+const py=F.kind==='python';
+el.innerHTML='<div class="card glass"><h2>Тип проекта</h2><div style="margin-top:12px">'+seg('kind',[['python','Python (.py)'],['html','HTML & JS (.html)']])+'</div><p class="sub">Очередь '+KIND_NAMES[F.kind]+': задач '+Object.keys(S.queues[F.kind]).length+'. Билд запустится автоматически, когда подойдет очередь.</p></div>'
++'<div class="card glass"><h2>Файлы</h2><label class="lb">Исходник '+(py?'main.py':'index.html')+' (до '+CONFIG.LIMITS[F.kind]/1048576+' МБ)</label><label class="file"><span id="srcName">Выбрать файл</span><span class="chip">'+SUFFIX[F.kind]+'</span><input type="file" id="f_src" accept="'+SUFFIX[F.kind]+'" data-a="pick" data-v="srcName"></label><label class="lb">Иконка PNG (необязательно, до 2 МБ)</label><label class="file"><span id="icName">Выбрать иконку</span><span class="chip">.png</span><input type="file" id="f_icon" accept=".png,image/png" data-a="pick" data-v="icName"></label></div>'
++'<div class="card glass"><h2>Параметры</h2><label class="lb">Название приложения</label><input class="in" id="f_title" maxlength="50" placeholder="MyApp"><label class="lb">Имя пакета</label><div class="row"><input class="in" id="f_pkg" placeholder="com.company.app" autocapitalize="none"><button class="btn" data-a="autopkg">Создать</button></div><label class="lb">Версия</label><input class="in" id="f_ver" value="0.1" inputmode="decimal"><label class="lb">Ориентация</label>'+seg('orient',[['portrait','Вертикальная'],['landscape','Горизонтальная'],['all','Авто']])+'<label class="lb">Полноэкранный режим</label>'+seg('full',[['1','Да'],['0','Нет']])
++(py?'<label class="lb">Устройства</label>'+seg('arch',[['arm64-v8a','64 бит'],['armeabi-v7a','32 бит']])+'<label class="lb">Зависимости через запятую (пусто: определить автоматически)</label><textarea class="in" id="f_req" placeholder="kivy,requests"></textarea>':'')
++'<label class="lb">Разрешения Android</label>'+seg('perm',[['basic','Базовые'],['internet','INTERNET'],['custom','Свои']])+'<input class="in" id="f_perm" placeholder="INTERNET,CAMERA" style="margin-top:8px;display:'+(F.perm==='custom'?'block':'none')+'"></div>'
++'<div class="err" id="err"></div><button class="btn pri full" id="go" data-a="submit">Поставить в очередь</button>';
+}
+
+function viewAdmin(){
+const pend=Object.entries(S.reviews).filter(([,r])=>r&&r.status==='pending').sort((a,b)=>(a[1].created_at||0)-(b[1].created_at||0));
+const all=KINDS.flatMap(k=>Object.entries(S.queues[k]).map(([id,t])=>({id,kind:k,t,active:true})));
+const st=S.stats;
+return'<div class="card glass"><h2>Ручная проверка</h2>'+(pend.length?pend.map(([id,r])=>'<div class="item" style="cursor:default"><div class="row"><b>'+esc(r.file_name||id)+'</b><span class="chip">'+KIND_NAMES[r.project_type==='html'?'html':'python']+'</span></div><div class="sub">Пользователь '+esc(r.user_id)+(r.username?' @'+esc(r.username):'')+' / '+when(r.created_at)+'</div><pre>'+esc(r.bandit_report||'Отчет отсутствует')+'</pre><div class="row" style="margin-top:10px"><button class="btn pri" style="flex:1" data-a="review" data-k="'+id+'" data-v="ok">Одобрить</button><button class="btn dng" style="flex:1" data-a="review" data-k="'+id+'" data-v="no">Отклонить</button></div></div>').join(''):'<p class="sub">Заявок на проверку нет.</p>')+'</div>'
++'<div class="card glass"><h2>Все активные задачи</h2>'+(all.length?all.map(b=>'<div class="item" style="cursor:default"><div class="row"><b>'+esc(b.t.app_name||b.id)+'</b><span class="chip '+statusClass(b.t.status)+'">'+esc(STATUSES[b.t.status]||b.t.status)+'</span></div><div class="sub">'+KIND_NAMES[b.kind]+' / пользователь '+esc(b.t.user_id)+' / '+esc(stageName(b.t,b.kind))+' / '+(+b.t.progress||0)+'%</div><div class="row" style="margin-top:10px"><button class="btn" style="flex:1" data-a="open" data-v="'+b.id+'">Открыть</button><button class="btn dng" style="flex:1" data-a="stop" data-v="'+b.id+'">'+(S.arm===b.id?'Подтвердить':'Остановить')+'</button></div></div>').join(''):'<p class="sub">Активных задач нет.</p>')+'</div>'
++'<div class="card glass"><h2>Статистика</h2><div class="grid"><div class="stat"><b>'+(st.total_builds||0)+'</b><span class="sub">Всего</span></div><div class="stat"><b class="ok">'+(st.success_builds||0)+'</b><span class="sub">Успешных</span></div><div class="stat"><b class="er">'+(st.failed_builds||0)+'</b><span class="sub">С ошибками</span></div><div class="stat"><b class="wa">'+(st.cancelled_builds||0)+'</b><span class="sub">Отмененных</span></div></div>'+KINDS.map(k=>'<p class="sub">'+KIND_NAMES[k]+': всего '+(st['total_builds_'+k]||0)+', успешных '+(st['success_builds_'+k]||0)+', ошибок '+(st['failed_builds_'+k]||0)+', среднее '+dur(st['avg_seconds_'+k]||CONFIG.DEFAULT_SECONDS[k])+'</p>').join('')+'</div>';
+}
+function renderAdminStatic(){
+$('#adStatic').innerHTML='<div class="card glass"><h2>Рассылка</h2><label class="lb">Текст сообщения для всех пользователей</label><textarea class="in" id="f_cast" maxlength="4000"></textarea><div class="gap"><button class="btn pri full" data-a="cast">Отправить рассылку</button></div></div>';
+}
+
+function sheetHtml(){
+const b=findBuild(S.detail);
+if(!b)return'<h2>Билд не найден</h2><div class="gap"><button class="btn full" data-a="close">Закрыть</button></div>';
+const t=b.t,pr=Math.min(+t.progress||0,100),st=S.steps[b.id];
+const steps=st&&st.list.length?'<label class="lb">Этапы</label>'+st.list.map(s=>'<div class="row sub"><span>'+esc(s.name)+'</span><span class="'+(s.c==='success'?'ok':s.c==='failure'?'er':'ac')+'">'+(s.c==='success'?'Готово':s.c==='failure'?'Ошибка':s.s==='in_progress'?'Идет':'Ожидание')+'</span></div>').join(''):'';
+const own=t.user_id===me.id||isAdmin;
+return'<div class="row"><h2>'+esc(t.app_name||b.id)+'</h2><span class="chip '+statusClass(t.status)+'">'+esc(STATUSES[t.status]||t.status)+'</span></div><p class="sub">ID '+b.id+' / '+KIND_NAMES[b.kind]+'</p>'
++'<div class="bar"><i style="width:'+pr+'%"></i></div><div class="row sub"><span>'+esc(stageName(t,b.kind))+'</span><span>'+pr+'%</span></div>'
++(b.active?'<p class="sub">Осталось примерно: '+dur(t.eta_seconds)+'</p>':'')
++'<p class="sub">Пакет '+esc(t.package_name)+', версия '+esc(t.version)+(b.kind==='python'?', '+esc(t.arch||''):'')+'<br>Создан '+when(t.created_at)+(t.finished_at?'<br>Завершен '+when(t.finished_at):'')+'</p>'
++steps+(t.error_text?'<pre>'+esc(t.error_text)+'</pre>':'')
++'<div class="gap">'+(t.download_url?'<button class="btn pri full" data-a="link" data-v="'+esc(t.download_url)+'">Скачать APK</button>'+(t.link_expires_at?'<p class="sub" style="text-align:center;margin:0">Ссылка действует до '+when(t.link_expires_at)+'</p>':''):'')
++(b.active&&own?'<button class="btn dng full" data-a="stop" data-v="'+b.id+'">'+(S.arm===b.id?'Подтвердить остановку':'Остановить сборку')+'</button>':'')
++'<button class="btn full" data-a="close">Закрыть</button></div>';
+}
+function openSheet(id){S.detail=id;S.arm='';$('#sheet').innerHTML=sheetHtml();$('#ov').classList.add('on');loadSteps()}
+function closeSheet(){S.detail='';$('#ov').classList.remove('on')}
+async function loadSteps(){
+const b=findBuild(S.detail);
+if(!b||!b.active||!b.t.run_id||!CONFIG.GITHUB_TOKEN)return;
+const c=S.steps[b.id];
+if(c&&Date.now()-c.at<CONFIG.STEPS_MS)return;
+S.steps[b.id]={at:Date.now(),list:c?c.list:[]};
+try{
+const d=await gh(b.kind,'GET','/actions/runs/'+b.t.run_id+'/jobs');
+const seen=new Set(),list=[];
+for(const j of (d&&d.jobs)||[])for(const s of j.steps||[]){const n=STEP_NAMES[s.name];if(n&&!seen.has(n)){seen.add(n);list.push({name:n,s:s.status,c:s.conclusion})}}
+S.steps[b.id].list=list;
+if(S.detail===b.id)$('#sheet').innerHTML=sheetHtml();
+}catch(e){}
+}
+
+function safeName(t){
+let c=[...t.toLowerCase()].map(x=>TRANSLIT[x]!==undefined?TRANSLIT[x]:x).join('').replace(/[^a-z0-9]/g,'').slice(0,30);
+if(!c)c='app'+Math.random().toString(16).slice(2,8);
+if(/^\d/.test(c)||JAVA_WORDS.has(c))c='app'+c;
+return c;
+}
+const validTitle=v=>v.length>=1&&v.length<=50&&!/[\x00-\x1f"'`$\\;|&<>%{}#=]/.test(v);
+const validPackage=v=>v.length<=100&&/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){1,5}$/.test(v)&&!v.split('.').some(p=>JAVA_WORDS.has(p));
+const validVersion=v=>/^\d{1,4}(\.\d{1,4}){0,3}$/.test(v);
+function parseList(v){const out=[];for(let i of v.split(/[,\n]/)){i=i.trim();if(i&&!out.some(x=>x.toLowerCase()===i.toLowerCase()))out.push(i)}return out}
+function parseReqs(v){const l=parseList(v);if(!l.length||l.length>40||!l.every(i=>/^[A-Za-z0-9][A-Za-z0-9_.\-]*(==[A-Za-z0-9_.\-]+)?$/.test(i)))return null;return['python3'].concat(l.filter(i=>!/^python3(==|$)/i.test(i)))}
+function parsePerms(v){const l=parseList(v);if(!l.length||l.length>30||!l.every(i=>/^[A-Za-z][A-Za-z0-9_.]*$/.test(i)))return null;return l.map(i=>i.includes('.')?i:i.toUpperCase())}
+function scan(kind,text){
+const out=[];let src=text;
+if(kind==='html'){try{src=decodeURIComponent(text)}catch(e){}}
+for(const [re,why] of kind==='html'?HTML_RULES:PY_RULES){const m=re.exec(src);if(m)out.push('Строка '+(src.slice(0,m.index).split('\n').length)+': '+why)}
+return out.join('\n');
+}
+function b64(buf){let s='';for(let i=0;i<buf.length;i+=32768)s+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));return btoa(s)}
+
+async function submit(){
+if(S.busy)return;
+const F=S.F,kind=F.kind,err=m=>{$('#err').textContent=m};
+const f=$('#f_src').files[0],ic=$('#f_icon').files[0];
+const title=$('#f_title').value.trim(),pkg=$('#f_pkg').value.trim().toLowerCase(),ver=$('#f_ver').value.trim();
+err('');
+if(!f||!f.name.toLowerCase().endsWith(SUFFIX[kind]))return err('Выберите файл с расширением '+SUFFIX[kind]+'.');
+if(f.size>CONFIG.LIMITS[kind]||!f.size)return err('Размер файла должен быть от 1 байта до '+CONFIG.LIMITS[kind]/1048576+' МБ.');
+if(ic&&(!ic.name.toLowerCase().endsWith('.png')||ic.size>CONFIG.LIMITS.icon))return err('Иконка должна быть файлом .png до 2 МБ.');
+if(!validTitle(title))return err('Название: от 1 до 50 символов без кавычек и служебных знаков.');
+if(!validPackage(pkg))return err('Некорректное имя пакета. Пример: com.company.app');
+if(!validVersion(ver))return err('Некорректная версия. Пример: 0.1 или 1.2.3');
+let perms=F.perm==='basic'?BASIC_PERMISSIONS:F.perm==='internet'?'INTERNET':null;
+if(F.perm==='custom'){const p=parsePerms($('#f_perm').value);if(!p)return err('Список разрешений некорректен. Пример: INTERNET,CAMERA');perms=p.join(',')}
+const cfg={app_name:title,package_name:pkg,version:ver,orientation:F.orient,fullscreen:F.full,permissions:perms};
+if(kind==='python'){
+cfg.arch=F.arch;
+const rv=$('#f_req').value.trim();
+if(rv){const r=parseReqs(rv);if(!r)return err('Список зависимостей некорректен.');cfg.requirements=r.join(',')}else cfg.requirements='';
+}
+if(userActive().length>=CONFIG.MAX_ACTIVE)return err('Достигнут лимит активных задач.');
+S.busy=true;const btn=$('#go');btn.disabled=true;btn.textContent='Отправка';
+try{
+const buf=new Uint8Array(await f.arrayBuffer());
+let text;
+try{text=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){throw new Error('Файл должен быть в кодировке UTF-8.')}
+if(!text.trim())throw new Error('Файл пустой.');
+let ib=null;
+if(ic){ib=new Uint8Array(await ic.arrayBuffer());if([137,80,78,71,13,10,26,10].some((x,i)=>ib[i]!==x))throw new Error('Иконка не является корректным PNG.')}
+const blob={source_b64:b64(buf),icon_b64:ib?b64(ib):''};
+const report=scan(kind,text);
+if(report){
+const rid=newId('r');
+await fb('PUT','blobs/'+rid,blob);
+await fb('PUT','pending_reviews/'+rid,{user_id:me.id,username:me.username||'',project_type:kind,file_name:f.name.slice(0,100),file_id:'',bandit_report:report,created_at:ts(),status:'pending',requested:true,origin:'miniapp',notified:false,config:cfg,init_data:initData});
+S.gate=null;
+toast('Файл отправлен на ручную проверку');
+S.busy=false;go('mine');return;
+}
+const id=newId('b');
+const avg=Number(S.stats['avg_seconds_'+kind])||CONFIG.DEFAULT_SECONDS[kind];
+const ahead=Object.keys(S.queues[kind]).length;
+const task=Object.assign({user_id:me.id,project_type:kind,origin:'miniapp',init_data:initData,source_file_id:'',icon_file_id:'',status:'queued',stage:'waiting',progress:0,eta_seconds:avg*(ahead+1),run_id:0,download_url:'',created_at:ts(),started_at:0},cfg);
+await fb('PUT','blobs/'+id,blob);
+await fb('PUT','queues/'+kind+'/'+id,task);
+const inc={'.sv':{increment:1}};
+await fb('PATCH','stats',{total_builds:inc,['total_builds_'+kind]:inc});
+await fb('PATCH','users/'+me.id,{builds_count:inc});
+S.gate=null;
+toast('Билд добавлен. Позиция в очереди: '+(ahead+1));
+S.busy=false;await pull();go('mine');
+}catch(e){
+S.busy=false;btn.disabled=false;btn.textContent='Поставить в очередь';
+err(e.message||'Не удалось отправить задачу.');
+}
+}
+
+async function stopBuild(id){
+const b=findBuild(id);
+if(!b||!b.active)return;
+if(S.arm!==id){S.arm=id;refreshOpen();return}
+S.arm='';
+try{
+await fb('PATCH','queues/'+b.kind+'/'+id,{cancel_requested:true,cancel_init_data:initData});
+if(b.t.run_id&&CONFIG.GITHUB_TOKEN)await gh(b.kind,'POST','/actions/runs/'+b.t.run_id+'/cancel').catch(()=>{});
+toast('Запрос на остановку отправлен');
+}catch(e){toast('Не удалось отправить запрос')}
+refreshOpen();
+}
+async function decide(id,ok){
+try{
+await fb('PATCH','pending_reviews/'+id,{status:ok?'approved':'rejected',decided_by:me.id,decision_init_data:initData});
+toast(ok?'Файл одобрен':'Файл отклонен');
+await pull();
+}catch(e){toast('Не удалось сохранить решение')}
+}
+async function cast(){
+const t=$('#f_cast').value.trim();
+if(!t)return toast('Введите текст рассылки');
+try{await fb('PUT','broadcasts/'+newId('c'),{text:t,created_at:ts(),status:'new',by:me.id,init_data:initData});$('#f_cast').value='';toast('Рассылка передана боту')}catch(e){toast('Не удалось передать рассылку')}
+}
+
+function refreshOpen(){
+if(S.tab==='admin')$('#adDyn').innerHTML=viewAdmin();
+if(S.detail)$('#sheet').innerHTML=sheetHtml();
+}
+function paint(){
+const ok=S.user.op_passed;
+$('#opPill').textContent=ok?'ОП пройдена':'ОП не пройдена';
+$('#opPill').className='pill '+(ok?'ok':'wa');
+if(S.tab==='home')$('#s-home').innerHTML=viewHome();
+if(S.tab==='mine')$('#s-mine').innerHTML=viewMine();
+if(S.tab==='admin')$('#adDyn').innerHTML=viewAdmin();
+if(S.detail){$('#sheet').innerHTML=sheetHtml();loadSteps()}
+}
+async function pull(){
+try{
+const j=[fb('GET','queues/python'),fb('GET','queues/html'),fb('GET','stats'),fb('GET','history/'+me.id),fb('GET','users/'+me.id)];
+if(isAdmin)j.push(fb('GET','pending_reviews'));
+const r=await Promise.all(j);
+S.queues={python:tasks(r[0]),html:tasks(r[1])};S.stats=asObj(r[2]);S.hist=asObj(r[3]);
+const u=asObj(r[4]);if(S.gate===true&&u.op_passed===false)u.op_passed=true;S.user=u;
+if(isAdmin)S.reviews=asObj(r[5]);
+}catch(e){}
+paint();
+}
+
+const ICONS={home:'<path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/>',build:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',mine:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',admin:'<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/>'};
+const TABS=[['home','Главная'],['build','Сборка'],['mine','Мои билды']].concat(isAdmin?[['admin','Админ']]:[]);
+$('#tabs').innerHTML=TABS.map(t=>'<button class="tab" data-a="tab" data-v="'+t[0]+'"><svg viewBox="0 0 24 24">'+ICONS[t[0]]+'</svg>'+t[1]+'</button>').join('');
+$('#who').textContent=(me.first_name||'')+(me.username?' @'+me.username:'');
+
+function go(tab){
+if(tab===S.tab)return;
+const cur=$('.screen.on'),nxt=$('#s-'+tab);
+if(cur){cur.classList.remove('on');cur.classList.add('off');setTimeout(()=>cur.classList.remove('off'),240)}
+S.tab=tab;
+document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
+if(tab==='build'){S.F.kind=S.F.kind||'python';renderBuild();if(S.gate!==true&&!S.busy&&userActive().length<CONFIG.MAX_ACTIVE)runGate(false)}
+else if(tab==='admin'){renderAdminStatic();$('#adDyn').innerHTML=viewAdmin()}
+else paint();
+nxt.classList.add('on');
+window.scrollTo(0,0);
+}
+
+const ACTIONS={
+tab:(v)=>{closeSheet();go(v)},
+gate:(v)=>runGate(v==='1'),
+link:(v)=>{if(tg&&tg.openLink)tg.openLink(v);else window.open(v,'_blank')},
+seg:(v,el)=>{
+const g=el.dataset.g;S.F[g]=v;
+if(g==='kind'){renderBuild();return}
+el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));
+if(g==='perm')$('#f_perm').style.display=v==='custom'?'block':'none';
+},
+pick:()=>{},
+autopkg:()=>{$('#f_pkg').value='com.ebuilder.'+safeName($('#f_title').value.trim()||'app')},
+submit:()=>submit(),
+open:(v)=>openSheet(v),
+close:()=>closeSheet(),
+stop:(v)=>stopBuild(v),
+review:(v,el)=>decide(el.dataset.k,v==='ok'),
+cast:()=>cast()
+};
+document.addEventListener('click',e=>{
+const el=e.target.closest('[data-a]');
+if(!el||el.tagName==='INPUT')return;
+if(el.id==='ov'&&e.target!==el)return;
+const fn=ACTIONS[el.dataset.a];
+if(fn)fn(el.dataset.v,el);
+});
+document.addEventListener('change',e=>{
+const el=e.target;
+if(el.type!=='file')return;
+const f=el.files[0];
+$('#'+el.dataset.v).textContent=f?f.name:(el.id==='f_src'?'Выбрать файл':'Выбрать иконку');
+if(f&&el.id==='f_src'&&!$('#f_title').value){const b=f.name.replace(/\.[^.]+$/,'').replace(/[^\w \-]/g,'').trim().slice(0,20);$('#f_title').value=/^(main|index)?$/i.test(b)?'MyApp':b}
+});
+
+async function boot(){
+try{
+const u=asObj(await fb('GET','users/'+me.id));
+const p={username:me.username||'',first_name:me.first_name||'',last_name:me.last_name||'',lang:me.language_code||'',is_premium:!!me.is_premium,last_active:ts()};
+if(!u.joined_at)p.joined_at=ts();
+if(u.builds_count==null)p.builds_count=0;
+if(!preview)await fb('PATCH','users/'+me.id,p);
+}catch(e){}
+go('home');
+await pull();
+setInterval(pull,CONFIG.POLL_MS);
+}
+boot();
+</script>
+</body>
+  </html>
